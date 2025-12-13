@@ -1,0 +1,39 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "nomad.configMapName" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "nomad.labels" . | nindent 4 }}
+data:
+  server.hcl: |
+    datacenter = "{{ .Values.datacenter }}"
+    data_dir = "{{ .Values.dataDir }}/data"
+
+    bind_addr = "0.0.0.0"
+
+    {{- if .Values.server.enabled }}
+    server {
+        enabled = true
+        bootstrap_expect = {{ .Values.server.bootstrapExpect }}
+    }
+    {{- end }}
+
+    {{- if .Values.client.enabled }}
+    client {
+        enabled = true
+        {{- if .Values.client.options.rawExec.enabled }}
+        options {
+            "driver.raw_exec.enable" = "1"
+            {{- if .Values.client.options.rawExec.noCgroups }}
+            "driver.raw_exec.no_cgroups" = "1"
+            {{- end }}
+        }
+        {{- end }}
+    }
+    {{- end }}
+
+    consul {
+      address = "consul-server.{{ .Release.Namespace }}.svc:8500"
+    }
+

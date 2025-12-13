@@ -1,0 +1,101 @@
+# Default values for Nomad Helm chart
+
+# Number of Nomad server/client replicas
+replicaCount: 3
+
+image:
+  repository: ghcr.io/komposer-run/nomad-chart/agent
+  tag: ""
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Nomad server configuration
+server:
+  enabled: true
+  # Number of servers to expect for bootstrap (should match replicaCount for server mode)
+  bootstrapExpect: 3
+
+# Nomad client configuration
+client:
+  enabled: true
+  options:
+    rawExec:
+      enabled: true
+      noCgroups: true
+
+# Nomad datacenter name
+datacenter: dc1
+
+# Nomad data directory (inside the container)
+dataDir: /opt/nomad
+
+# ------------------------------------------------------------------------------
+# Consul Subchart Configuration
+# Values passed to the hashicorp/consul dependency chart
+# See: https://developer.hashicorp.com/consul/docs/k8s/helm
+# ------------------------------------------------------------------------------
+consul:
+  global:
+    name: consul
+    datacenter: dc1
+  server:
+    replicas: 3
+    bootstrapExpect: 3
+    storage: 10Gi
+    storageClass: null
+    securityContext:
+      runAsNonRoot: false
+      runAsUser: 0
+  client:
+    enabled: true
+  ui:
+    enabled: true
+  connectInject:
+    enabled: false
+
+# Pod security context
+podSecurityContext:
+  runAsUser: 100
+  runAsGroup: 999
+  fsGroup: 999
+
+# Container security context
+securityContext: {}
+
+# Service configuration
+service:
+  type: LoadBalancer
+  httpPort: 4646
+  rpcPort: 4647
+  serfPort: 4648
+
+# Resource limits and requests
+resources: {}
+  # limits:
+  #   cpu: 500m
+  #   memory: 256Mi
+  # requests:
+  #   cpu: 100m
+  #   memory: 128Mi
+
+# Node selector for pod scheduling
+nodeSelector: {}
+
+# Tolerations for pod scheduling
+tolerations: []
+
+# Affinity rules for pod scheduling
+affinity: {}
+
+# Additional environment variables
+env: []
+
+# Additional volume mounts
+extraVolumeMounts: []
+
+# Additional volumes
+extraVolumes: []
+
