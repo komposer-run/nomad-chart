@@ -12,10 +12,24 @@ data:
 
     bind_addr = "0.0.0.0"
 
+    advertise {
+      http = "${POD_IP}"
+      rpc  = "${POD_IP}"
+      serf = "${POD_IP}"
+    }
+
     {{- if .Values.server.enabled }}
     server {
         enabled = true
         bootstrap_expect = {{ .Values.server.bootstrapExpect }}
+        
+        {{- $fullname := include "nomad.fullname" . }}
+        {{- $namespace := .Release.Namespace }}
+        retry_join = [
+          {{- range $i := until (int .Values.replicaCount) }}
+          "{{ $fullname }}-{{ $i }}.{{ $fullname }}-headless.{{ $namespace }}.svc.cluster.local",
+          {{- end }}
+        ]
     }
     {{- end }}
 
@@ -35,5 +49,9 @@ data:
 
     consul {
       address = "consul-server.{{ .Release.Namespace }}.svc:8500"
+      auto_advertise = true
+      server_auto_join = true
+      client_auto_join = true
+      checks_use_advertise = true
     }
 

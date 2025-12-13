@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "nomad.fullname" . }}-headless
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "nomad.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  clusterIP: None
+  ports:
+    - name: http
+      port: {{ .Values.service.httpPort }}
+      targetPort: http
+      protocol: TCP
+    - name: rpc
+      port: {{ .Values.service.rpcPort }}
+      targetPort: rpc
+      protocol: TCP
+    - name: serf-tcp
+      port: {{ .Values.service.serfPort }}
+      targetPort: serf-tcp
+      protocol: TCP
+    - name: serf-udp
+      port: {{ .Values.service.serfPort }}
+      targetPort: serf-udp
+      protocol: UDP
+  selector:
+    {{- include "nomad.selectorLabels" . | nindent 4 }}
+

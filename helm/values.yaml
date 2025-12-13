@@ -32,6 +32,11 @@ datacenter: dc1
 # Nomad data directory (inside the container)
 dataDir: /opt/nomad
 
+# Storage configuration for StatefulSet
+storage:
+  size: 10Gi
+  storageClass: null
+
 # ------------------------------------------------------------------------------
 # Consul Subchart Configuration
 # Values passed to the hashicorp/consul dependency chart
