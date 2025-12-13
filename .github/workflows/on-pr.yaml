@@ -15,6 +15,7 @@ jobs:
   build-agent-image:
     uses: ./.github/workflows/build-image.yaml
     strategy:
+      fail-fast: false
       matrix:
         target:
           - full
@@ -24,6 +25,7 @@ jobs:
       packages: write
     with:
       name: agent
+      target: ${{ matrix.target }}
       tag: ${{ github.sha }}
       dockerfile: images/agent/Dockerfile
       context: images/agent
