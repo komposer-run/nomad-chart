@@ -10,7 +10,7 @@ A Helm chart for deploying HashiCorp Nomad on Kubernetes. Includes Consul as a d
 ## Installation
 
 ```bash
-helm install nomad oci://ghcr.io/komposer-run/nomad-chart --version v0.1.1 --namespace nomad-system --create-namespace
+helm install nomad oci://ghcr.io/komposer-run/nomad-chart --version v0.2.0 --namespace nomad-system --create-namespace
 ```
 
 ## Accessing the UI
@@ -33,7 +33,7 @@ See `helm/values.yaml` for available configuration options. Common overrides:
 
 ```bash
 helm install nomad oci://ghcr.io/komposer-run/nomad-chart \
-  --version v0.1.1 \
+  --version v0.2.0 \
   --namespace nomad-system \
   --create-namespace \
   --set replicaCount=1 \
