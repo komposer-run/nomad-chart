@@ -1,0 +1,53 @@
+---
+name: On Release
+
+on:
+  release:
+    types:
+      - published
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build-agent-image:
+    uses: ./.github/workflows/build-image.yaml
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: write
+    with:
+      name: agent
+      tag: ${{ github.event.release.tag_name }}
+      dockerfile: images/agent/Dockerfile
+      context: images/agent
+      push: true
+
+  publish-nomad-chart:
+    runs-on: arc-nebula
+    permissions:
+      contents: read
+      packages: write
+    env:
+      VERSION: ${{ github.event.release.tag_name }}
+      GITHUB_TOKEN: ${{ github.token }}
+      GITHUB_ACTOR: ${{ github.actor }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Login to GHCR
+        run: echo "${GITHUB_TOKEN}" | helm registry login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+
+      - name: Update dependencies
+        run: helm dependency update ./helm
+
+      - name: Package chart
+        run: helm package ./helm --version "${VERSION}"
+
+      - name: Push chart to GHCR
+        run: helm push nomad-${VERSION}.tgz oci://ghcr.io/${{ github.repository }}/charts

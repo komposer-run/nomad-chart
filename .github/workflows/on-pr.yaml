@@ -1,0 +1,25 @@
+---
+name: On Pull Request
+
+
+on:
+  pull_request:
+    branches:
+      - main
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build-agent-image:
+    uses: ./.github/workflows/build-image.yaml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      name: agent
+      tag: ${{ github.sha }}
+      dockerfile: images/agent/Dockerfile
+      context: images/agent
+      push: false
