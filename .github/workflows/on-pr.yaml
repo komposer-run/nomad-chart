@@ -14,6 +14,11 @@ defaults:
 jobs:
   build-agent-image:
     uses: ./.github/workflows/build-image.yaml
+    strategy:
+      matrix:
+        target:
+          - full
+          - minimal
     permissions:
       contents: read
       packages: write
